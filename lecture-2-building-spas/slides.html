@@ -3,388 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 2 · Building Your SPA</title>
-<link rel="stylesheet" href="../shared/deck.css">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://codeplatoon.github.io/se-immersive-live-slides/SPAs-and-Claude/lecture-2-building-spas/slides.html">
+<title>Moved · Code Platoon Lectures</title>
+<style>
+:root { --on-accent:#fff; --bg:#f6f7f9; --card:#fff; --ink:#1b2230; --muted:#5b6475; --accent:#1f5eff; --line:#dde1e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9aa3b2; --accent:#7ea2ff; --line:#2c3341; --on-accent:#0b1020; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+       font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; }
+main { max-width:640px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:36px 32px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; }
+p { margin:0 0 16px; color:var(--muted); }
+a.go { display:block; margin:20px 0; padding:16px 18px; border-radius:10px; background:var(--accent); color:var(--on-accent); text-decoration:none;
+       font-weight:600; word-break:break-all; }
+a.go:hover { filter:brightness(1.08); }
+.old { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; text-decoration:line-through; color:var(--muted); word-break:break-all; }
+.hub { font-size:16px; }
+.hub a { color:var(--accent); }
+</style>
 </head>
-<body data-minutes="42">
-<div class="stage">
-
-<!-- ============ OPEN (0–3) ============ -->
-<section class="slide title" data-seg="Open" data-at="0">
-  <div class="kicker">Building Applications · Single Page Apps · Part 2 of 2</div>
-  <h1>Building your SPA: from blueprint to running app</h1>
-  <p class="sub">Last time you designed the intent. Today Claude Code builds it, and you stay the architect.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Last time we designed the app. Today Claude Code builds it, and we stay the architect.</p>
-    <p><b>Before class:</b> nothing is installed in the demo project yet. You build it live: Vite at slide 8, MCPs at slide 10, skills at slide 11, app_outline at slide 12 (see demo-kit/RUNBOOK.md). Have two terminals open in <code>~/demos</code>, and tabs ready: SPA Detective page, Who's Responsible page, your SPA vs traditional drawing. Press <b>T</b> to start the clock.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Open" data-at="1">
-  <h2>Today</h2>
-  <ul>
-    <li>What a single page application is, and how to catch one in the wild</li>
-    <li>Our stack: Node, npm, Vite, React, React Router. Who does what.</li>
-    <li>Equip Claude Code: MCP servers and design skills</li>
-    <li>Turn your wireframes into an <code>app_outline/</code> and build in phases, live</li>
-    <li>Save it with git, and package it as a reusable sub-agent</li>
-  </ul>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The agenda: what a SPA is, our stack, equipping Claude, building, and saving our work.</p>
-    <p>"Goal isn't to become a React expert today. It's to know what each tool is responsible for, so you can give Claude the context, tools, constraints, and feedback it needs."</p>
-  </aside>
-</section>
-
-<!-- ============ WHAT IS A SPA (2–12) ============ -->
-<section class="slide" data-seg="What is a SPA?" data-at="2">
-  <h2>A single page application loads one HTML page once, then updates parts of it as you click</h2>
-  <div class="cols">
-    <div class="card red">
-      <h3>Traditional website</h3>
-      <p>Every click asks the server for a brand-new page. The screen flashes, scroll resets, anything you typed is gone.</p>
-    </div>
-    <div class="card green">
-      <h3>Single page app</h3>
-      <p>The app loads once. Clicking swaps only the part that changed. Instant, smooth, and state survives.</p>
-    </div>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> What a single page application is, compared to a traditional website.</p>
-    <p><b>Switch to your own TLDraw "SPA vs traditional" drawing here</b> and walk through it (2 min).</p>
-  </aside>
-</section>
-
-<section class="slide activity" data-seg="Activity: SPA Detective" data-at="4">
-  <h2>Activity: SPA Detective</h2>
-  <div class="countdown" data-sec="300"></div>
-  <ol class="steps">
-    <li>Warm-up: the same radio site, built both ways. Watch the music timer.</li>
-    <li>I visit real sites and click around</li>
-    <li>In chat, on "go": <b>SPA</b> or <b>TRAD</b>?</li>
-    <li>Then we check the evidence in DevTools</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: activity-spa-detective/index.html</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Activity: we visit real sites, and everyone says SPA or traditional.</p>
-    <p><b>Warm-up (2 min):</b> KSPA 101.5 is a made-up radio station site, built twice. Its two links are at the top of the SPA Detective page, under "Warm-up". Open <b>KSPA, traditional version</b> first. (No audio plays; the "music" is a counting timer.) Hit Listen live, type in Request a song, click Home. The timer resets, text is gone, and the "documents loaded" counter goes up. Then the SPA version: the music keeps going, the text survives, and the document timestamp never changes. "Same site. The only difference is how navigation works."</p>
-    <p><b>Lineup (3 min), just three sites:</b> YouTube (SPA: the video keeps playing), Wikipedia (TRAD: open <b>DevTools → Network → Doc</b>, click a link, a new row appears = full page load), then our curriculum site (TRAD, the fun reveal). For each: do the action, count down, everyone answers in chat. The rest of the table is extra if you're ahead.</p>
-    <p>Wrap with the three clues at the top of the page: the flash, things survive, DevTools proof.</p>
-    <p>Good moments: the <b>curriculum site</b> is traditional (MkDocs static pages). <b>GitHub</b> is mostly a SPA now (Issues, PRs and Code tabs load no new document), but a few pages still full-load: "it's a spectrum, not a binary." <b>Netflix</b> is the homework clone.</p>
-    <p>Press <b>K</b> on that page to show verdicts.</p>
-  </aside>
-</section>
-
-<!-- ============ TECH STACK (12–21) ============ -->
-
-<section class="slide diagram" data-seg="Tech stack" data-at="9">
-  <img src="../diagrams/L2-01-tech-stack.png" alt="Tech stack: Node engine, npm parts store, Vite workshop, React lego bricks, React Router receptionist">
-  <div class="src">diagrams/L2-01-tech-stack.tldr</div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A picture of our tech stack and who does what.</p>
-    <p>Open with: "You won't write this code. You do need to know who's responsible for what. That's how you steer Claude, and how you know where to look when something breaks."</p>
-    <p>Bottom up:</p>
-    <ul>
-      <li><b>Node</b> runs JavaScript outside the browser (your laptop). Everything below depends on it.</li>
-      <li><b>npm</b> comes with Node and installs packages (React, Vite, Router). <code>package.json</code> is the shopping list plus scripts like <code>npm run dev</code>.</li>
-      <li><b>Vite</b> creates the project, runs the fast dev server (localhost:5173), and builds for production.</li>
-      <li><b>React</b> builds the UI from reusable components and updates only what changed.</li>
-      <li><b>React Router DOM</b> looks at the URL and decides which component to show, without reloading.</li>
-    </ul>
-    <p>One-liner to repeat: "Node runs your JavaScript, npm manages what your project depends on."</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Tech stack" data-at="12">
-  <h2>React builds the screen out of components</h2>
-  <div class="cols wide-left">
-    <div>
-      <p>A component is a reusable piece of UI: a button, a workout card, a navbar.</p>
-      <p>Build a <code>&lt;WorkoutCard&gt;</code> once, use it on Home and History.</p>
-      <p>When data changes, React updates only that part of the page.</p>
-      <p class="muted small">Not automatically "the best," but popular, flexible, huge ecosystem, and it pairs well with Vite and Router.</p>
-    </div>
-    <pre><span class="c">// a component is a function that returns UI</span>
-function WorkoutCard({ name, date }) {
-  return (
-    &lt;div className="card"&gt;
-      &lt;h3&gt;{name}&lt;/h3&gt;
-      &lt;p&gt;{date}&lt;/p&gt;
-    &lt;/div&gt;
-  )
-}</pre>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> How React builds the screen from reusable components.</p>
-    <p>Don't teach syntax. The point is "components are LEGO bricks." Tie back to Lecture 1: every box in your wireframe will probably become a component.</p>
-  </aside>
-</section>
-
-<section class="slide diagram" data-seg="Tech stack" data-at="13">
-  <img src="../diagrams/L2-02-router-shell.png" alt="React Router reads the URL and swaps one component into the outlet while the navbar and footer stay">
-  <div class="src">diagrams/L2-02-router-shell.tldr</div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A picture of how the router swaps pages inside one shell.</p>
-    <p>React has no routing built in, so React Router fills that gap: routes, links, navigation, URL params like <code>/workout/42</code>.</p>
-    <p>The navbar and footer never reload. Only the outlet swaps. That's exactly what they saw in the KSPA radio SPA, which is about 25 lines of a hand-rolled router.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Tech stack" data-at="15">
-  <h2>Start the project: Vite does the scaffolding</h2>
-  <div class="cols wide-left">
-    <pre>npm create vite@latest
-<span class="c"># Project name:    liftlog
-# Framework:       React
-# Variant:         JavaScript
-# Linter:          Oxlint (either is fine)
-# Install + start: No</span>
-
-cd liftlog
-npm install
-npm install react-router-dom
-npm run dev
-<span class="c"># → http://localhost:5173</span></pre>
-    <div class="card blue">
-      <h3>Or just ask Claude</h3>
-      <p>"Create a React + Vite project with react-router-dom using npm, named liftlog, and run it on the dev server."</p>
-      <p class="muted">Either way you get the same files. We won't deep-dive into them.</p>
-    </div>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We start the real project live with Vite.</p>
-    <p><b>Do it live in terminal 1</b>, from <code>~/demos</code>. Narrate each answer. For Variant pick plain <b>JavaScript</b>, not "React Router v7" (that's a different framework). Answer <b>No</b> to "Install and start now" so you can show each step separately:</p>
-    <ul>
-      <li><code>npm install</code>: "npm reads package.json, the shopping list, and downloads everything into node_modules."</li>
-      <li><code>npm install react-router-dom</code>: "Adding one more part. Watch it appear in package.json."</li>
-      <li><code>npm run dev</code>: "Vite starts the dev server." Open localhost:5173 and show the default page. Leave this terminal running for the rest of class.</li>
-    </ul>
-    <p>Takes about 15 seconds if you did a dry run last night (npm caches the downloads).</p>
-  </aside>
-</section>
-
-<!-- ============ EQUIP CLAUDE (21–28) ============ -->
-<section class="slide diagram" data-seg="Equip Claude Code" data-at="18">
-  <img src="../diagrams/L2-03-toolbelt.png" alt="Claude Code receives context from app_outline, rules from skills, abilities from MCP servers, and can be packaged as a sub-agent">
-  <div class="src">diagrams/L2-03-toolbelt.tldr</div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A picture of the tools we're about to give Claude.</p>
-    <p>"We can't read the code yet, so we have to give Claude the best tools possible." Context is <b>what</b> to build, skills are <b>how it should look</b>, MCPs are <b>abilities</b> (docs, eyes, debugger). You're the general contractor.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Equip Claude Code" data-at="19">
-  <h2>MCP servers give Claude abilities</h2>
-  <div class="grid3">
-    <div class="card green"><h3>Context7</h3><p>Pulls the latest docs for our stack, so no deprecated functions.</p></div>
-    <div class="card green"><h3>Playwright</h3><p>Drives a real browser: clicks, types, screenshots. It checks pages against your wireframes.</p></div>
-    <div class="card green"><h3>Chrome DevTools</h3><p>Reads the console, network, and performance. Debugging beyond what's visible.</p></div>
-  </div>
-  <pre style="margin-top:28px;font-size:21px">claude mcp add --scope user playwright      -- npx -y @playwright/mcp@latest
-claude mcp add --scope user context7        -- npx -y @upstash/context7-mcp
-claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@latest
-<span class="c"># check:  claude mcp list</span></pre>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We add MCP servers, so Claude can pull current docs and drive a real browser.</p>
-    <p><b>Do it live in terminal 2</b>, inside <code>~/demos/liftlog</code>. Paste the three commands one at a time and say what each gives Claude: docs, eyes and hands, a debugger.</p>
-    <p>Then run <code>claude mcp list</code>. It checks each server and should show all three as <b>Connected</b>. "--scope user means every project on this laptop gets them, not just this one."</p>
-    <p>They already have Playwright from a previous lecture. If <code>claude mcp add</code> says it already exists, that's fine: "I already had this one."</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Equip Claude Code" data-at="22">
-  <h2>Skills are rulebooks that push Claude past generic AI design</h2>
-  <div class="cols">
-    <div>
-      <ul class="small">
-        <li><b>frontend-design</b>: Anthropic's official skill. Distinctive type, palette, layout.</li>
-        <li><b>ui-ux-pro-max</b>: UI/UX rules, component patterns, responsive layout</li>
-        <li><b>taste</b>: dials for variance and density, bans the "AI slop" defaults</li>
-        <li><b>design-motion-principles</b>: easing, timing, micro-interactions</li>
-      </ul>
-      <p class="small muted" style="margin-top:14px">Install: the one-liner on the class site. Check: <code>/skills</code></p>
-    </div>
-    <pre style="font-size:20px">your-project/
-├── .claude/
-│   └── skills/
-│       ├── frontend-design/
-│       │   └── SKILL.md
-│       ├── ui-ux-pro-max/
-│       │   ├── SKILL.md
-│       │   ├── data/      <span class="c">← 70+ files!</span>
-│       │   └── scripts/
-│       ├── taste-skill/
-│       └── design-motion-principles/
-│           ├── SKILL.md
-│           └── references/
-└── ...</pre>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We add skills: rulebooks that push Claude past generic AI design.</p>
-    <p>Teach it as "a skill is a <b>folder</b>, not a file": several of these ship data/, references/ or assets/ folders alongside SKILL.md. <code>demo-kit/setup-skills.sh</code> (tested) clones all four complete folders in one go.</p>
-    <p><b>Do it live in terminal 2:</b> paste the one-line install from the class site. It prints a ✓ per skill with its file count. Then <code>ls .claude/skills</code> so they see the four folders.</p>
-  </aside>
-</section>
-
-<!-- ============ BUILD (26–41) ============ -->
-<section class="slide diagram" data-seg="Build it" data-at="23">
-  <img src="../diagrams/L2-05-app-outline.png" alt="app_outline folder structure mapped to its purpose">
-  <div class="src">diagrams/L2-05-app-outline.tldr</div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A picture of the app_outline folder, which holds our plan for Claude.</p>
-    <p>"Your Lecture 1 homework becomes this folder." One folder per page means Claude works on one page at a time: <b>limit context, isolate scope</b>.</p>
-    <p><b>Do it live in terminal 2:</b> <code>cp -r ~/demo-kit/app_outline .</code> ("this is the Lecture 1 homework, dropped into the project"). In your editor, open <code>pages/home/user_story.md</code> next to <code>home.png</code>.</p>
-    <p>Then start Claude: <code>claude</code>. Type <code>/mcp</code> (three servers) and <code>/skills</code> (four skills) so they see Claude picked up everything you just installed. Taste shows as design-taste-frontend.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Build it" data-at="26">
-  <h2>The prompt: every part has a job</h2>
-  <div class="grid2x4">
-    <div class="card"><b>Stack</b><p>React + Vite, React Router with BrowserRouter</p></div>
-    <div class="card"><b>Skills</b><p>Name all four, so Claude uses them</p></div>
-    <div class="card"><b>Constraint</b><p>No API. Data lives in the browser and refresh resets it.</p></div>
-    <div class="card"><b>Context</b><p>Read user_journey → app.png → each page's wireframe + story → style guide</p></div>
-    <div class="card"><b>Docs</b><p>Use Context7 for current conventions</p></div>
-    <div class="card"><b>Verify</b><p>Playwright screenshot of each page, compared to its wireframe</p></div>
-    <div class="card"><b>Phases</b><p>Claude proposes phases + pass conditions. <i>You</i> approve each one.</p></div>
-    <div class="card"><b>Confirm first</b><p>Summarize the journey and list pages before any code</p></div>
-  </div>
-  <p class="bottomline" style="margin-top:28px">Full text: demo-kit/prompt.md. Paste it now and let Claude start.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We read the build prompt part by part, then paste it in.</p>
-    <p><b>Kick off the live build here.</b> Paste the <b>short 2-phase version</b> from demo-kit/prompt.md (bottom of the file). Claude will summarize the journey and propose phases. Read the phases out loud and <b>approve them</b> ("I'm the architect"). When Claude first asks to edit a file, read the request out loud, then pick <b>"Yes, allow all edits during this session"</b> so it doesn't stop on every file. It will still ask before running commands and using Playwright; approve those as they come. Then let phase 1 run while we do the quiz.</p>
-    <p>"This prompt isn't the only way. Use everything you learned about prompt engineering."</p>
-  </aside>
-</section>
-
-<section class="slide diagram" data-seg="Build it" data-at="28">
-  <img src="../diagrams/L2-04-build-loop.png" alt="Build loop: plan, build one phase, screenshot, compare with wireframe, you approve, git commit, next phase">
-  <div class="src">diagrams/L2-04-build-loop.tldr</div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A picture of the loop we'll follow: Claude builds a phase, we check it, we give feedback.</p>
-    <p>While Claude works: this is the loop it's running. The human-in-the-loop step (purple) is the important one. Small phases mean small context and fewer mistakes, and a bad phase only rolls back one commit.</p>
-  </aside>
-</section>
-
-<section class="slide activity" data-seg="Activity: Who's responsible?" data-at="29">
-  <h2>Activity: Who's responsible? (while Claude builds)</h2>
-  <div class="countdown" data-sec="300"></div>
-  <ol class="steps">
-    <li>I show a problem you'll actually hit this week</li>
-    <li>Type which tool is responsible: Node, npm, Vite, React, Router, an MCP, a skill, app_outline, git…</li>
-    <li>Hit enter on "go." Then we reveal.</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: activity-whos-responsible/index.html</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Activity while Claude builds: a problem appears, and everyone names the tool responsible.</p>
-    <p>The first 8 cards are the core set, about 30 seconds each. <b>Stop as soon as Claude finishes phase 1</b>; cards 9–14 are extras if it's still working. Space reveals, arrows move. If Claude needs an approval mid-quiz, pause and do it on screen, which makes the human-in-the-loop idea concrete.</p>
-    <p>Card 8 ("refresh wipes my data") is a trick: nobody's broken, that's expected without a database. Good bridge to the next units.</p>
-  </aside>
-</section>
-
-<section class="slide ask" data-seg="Build it" data-at="34">
-  <div class="sticky">
-    <div class="who">Back to Claude · unmute or chat</div>
-    <div class="q">Does phase 1 match the wireframe? What feedback would you give Claude before approving?</div>
-    <div class="how">Compare the Playwright screenshot to home.png. Look at layout, missing elements, empty state.</div>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Back to Claude: does phase 1 match the wireframe, and what feedback would we give?</p>
-    <p>Open localhost:5173 and put it next to <code>app_outline/pages/home/home.png</code>. Take 2–3 pieces of feedback and type one into Claude as phase feedback. Then approve.</p>
-    <p><b>If phase 1 isn't done by ~34 min:</b> don't wait. Open the backup app (Liftlog on the class site, or <code>demo-kit/backup-liftlog</code> with <code>npm run dev</code>) and do the comparison with it. Let Claude keep going in the background. Same spec, already built.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Ship it" data-at="37">
-  <h2>Version control: every approved phase is a save point</h2>
-  <div class="cols wide-left">
-    <pre><span class="c"># in Claude: save what it learned</span>
-/init                <span class="c"># writes CLAUDE.md</span>
-
-git init
-git add -A
-git commit -m "Phase 1: app shell + Home"
-
-<span class="c"># create the GitHub repo and push</span>
-gh repo create liftlog --public --source=. --push</pre>
-    <div class="card">
-      <h3>Why it matters</h3>
-      <ul class="small">
-        <li>Phase 3 broke everything? Go back to phase 2.</li>
-        <li>Share your code with teammates and instructors</li>
-        <li>Your Claude sessions come and go. The repo stays.</li>
-        <li>CLAUDE.md is the first thing Claude reads next session</li>
-      </ul>
-    </div>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We save every approved phase: CLAUDE.md, git commits and a GitHub repo.</p>
-    <p><b>/init first.</b> Claude in terminal 2 is busy with phase 2, so open a third terminal in <code>~/demos/liftlog</code>, run <code>claude</code>, type <code>/init</code>, and approve the CLAUDE.md write. Scroll through it out loud: "Tomorrow I close this terminal and Claude forgets everything. This file is what it reads first next time." It now describes the real app (routes, folders, browser-only state, commands), which is why we waited until after phase 1. Short on time? Skip it and just say it. Then <code>/exit</code>.</p>
-    <p><b>Then git, live.</b> In that same third terminal in <code>~/demos/liftlog</code> and run the three git lines (the project isn't a git repo yet). Vite already made a .gitignore, so node_modules stays out. You can also ask Claude: "commit this phase with a descriptive message."</p>
-    <p>Explain <code>gh repo create</code> instead of running it, unless you want a public repo of the demo.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Ship it" data-at="39">
-  <h2>Package it as a front-end sub-agent</h2>
-  <div class="cols wide-left">
-    <pre style="font-size:20px"><span class="c"># .claude/agents/front-end-agent.md</span>
----
-name: front-end-agent
-description: Builds, maintains, and tests React
-  SPAs with responsive, accessible UI/UX.
-model: sonnet
-mcpServers:
-  - context7
-  - playwright
-  - chrome-devtools
-skills:
-  - frontend-design
-  - ui-ux-pro-max
-  - design-taste-frontend
-  - design-motion-principles
----
-You are a Senior Front-End Engineer…</pre>
-    <div class="card blue">
-      <h3>Set it up once, reuse it everywhere</h3>
-      <p class="small">A specialist teammate that already knows its skills, MCPs, and workflow: analyze → plan → implement → test → document.</p>
-      <p class="small muted"><code>skills:</code> uses each skill's <code>name</code>. Taste's name is <code>design-taste-frontend</code>.</p>
-    </div>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We package what worked as a front-end sub-agent.</p>
-    <p><b>Optional live step (30 sec):</b> <code>mkdir -p .claude/agents &amp;&amp; cp ~/demo-kit/.claude/agents/front-end-agent.md .claude/agents/</code>, then <code>/agents</code> in Claude to show it's registered.</p>
-    <p>Full file: demo-kit/.claude/agents/front-end-agent.md. Subagents preload skills by the <b>name</b> field inside each SKILL.md. The Taste skill's folder is <code>taste-skill</code> but its name is <code>design-taste-frontend</code>, so that's what goes in the list.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="40">
-  <h2>Homework, Part II</h2>
-  <ol style="list-style:none;padding-left:0">
-    <li><b>Priority 1, build your app:</b> turn your Part I planning into an <code>app_outline/</code> and build the front-end SPA</li>
-    <li><b>Priority 2, FreeCodeCamp:</b> 100 steps of the JavaScript certification</li>
-    <li><b>Priority 3, Netflix clone:</b> use Claude Code, skills, context, and MCPs to build your SPA</li>
-  </ol>
-  <p class="bottomline">Checklist: skills folder ✓ · MCPs connected ✓ · app_outline ✓ · phases approved ✓ · pushed to GitHub ✓</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Walk through Homework Part II.</p>
-    <p>Say the order out loud: your own app first, then the certification, then the Netflix clone if there's time.</p>
-    <p>Point students at the "Set up Claude Code" section of the class site: the skills one-liner and the three MCP commands you ran today.</p>
-  </aside>
-</section>
-
-<section class="slide ask" data-seg="Wrap up" data-at="41">
-  <div class="sticky">
-    <div class="who">Exit ticket · in chat</div>
-    <div class="q">Name one thing you'll put in your app_outline that Claude couldn't have guessed.</div>
-    <div class="how">That's the part only you can do.</div>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Exit ticket: one thing for their app_outline that Claude couldn't have guessed.</p>
-  </aside>
-</section>
-
-</div>
-<script src="../shared/deck.js"></script>
+<body>
+<main>
+  <div class="tag">This page has moved</div>
+  <h1>These slides have a new home</h1>
+  <p>Code Platoon's lecture slides now live in the CodePlatoon GitHub organization. This page is here:</p>
+  <a class="go" id="go" href="https://codeplatoon.github.io/se-immersive-live-slides/SPAs-and-Claude/lecture-2-building-spas/slides.html">https://codeplatoon.github.io/se-immersive-live-slides/SPAs-and-Claude/lecture-2-building-spas/slides.html</a>
+  <p><b>Update your bookmark.</b> This old address will stop working soon.</p>
+  <p class="old" id="old"></p>
+  <p class="hub">All lectures: <a href="https://codeplatoon.github.io/se-immersive-live-slides/">https://codeplatoon.github.io/se-immersive-live-slides/</a></p>
+</main>
+<script>
+  { // keep the slide number (#12) and any ?query on the new link
+    const a = document.getElementById('go')
+    if (location.search || location.hash) { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; a.textContent = a.href }
+  }
+  document.getElementById('old').textContent = 'Old address: ' + location.href</script>
 </body>
 </html>
